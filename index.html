@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>誰是柏根？</title>
+<meta name="claude:search" content="誰是柏根？是一款雙人猜猜我是誰手機遊戲。兩位玩家各自抽一張角色當作自己的柏根，輪流用手勢、眼睛、嘴巴、飾品提問，把不符合的角色蓋掉，最先猜中對方柏根的人獲勝。手繪黑白角色配上藍色背景，可兩支手機連線或一支手機輪流玩。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pat:radial-gradient(circle,#744812 2.2px,transparent 2.9px) 0 0/40px 40px,radial-gradient(circle,#744812 2.2px,transparent 2.9px) 20px 20px/40px 40px,#fff7d7;--blue:#5b93d3;--ink:#111;--paper:#fff;--deep:#2f5f99;--hot:#ff4f3a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#fff7d7;color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:10px 18px;min-height:46px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{background:#e9e4d6;color:#8a8170;border-color:#8a8170;box-shadow:0 4px 0 #8a8170;pointer-events:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input{font:inherit;font-size:22px;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;width:9ch;text-align:center;text-transform:uppercase;letter-spacing:.15em}
+.screen{display:none;max-width:560px;margin:0 auto;padding:16px 14px 84px;min-height:100%}
+.screen.on{display:block}
+.hide{display:none!important}
+body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--pat);animation:drift 4s linear infinite;pointer-events:none}
+#mute{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
+#mute svg{width:24px;height:24px}#mute .x{display:none}#mute.off .x{display:block}#mute.off .w{display:none}
+@keyframes drift{to{transform:translate(40px,40px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{text-align:center;padding-top:28px}
+#home h1{margin:0;position:relative;width:min(420px,88vw);margin:0 auto}#home h1 img{width:100%;height:auto;display:block;transform:rotate(-3deg);animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(-1deg) translateY(-5px)}}
+.spark{position:absolute;width:30px;height:30px;animation:tw 1.8s ease-in-out infinite}.spark.s1{left:-6px;top:-8px}.spark.s2{right:-4px;bottom:-6px;width:22px;height:22px;animation-delay:.9s}
+@keyframes tw{50%{transform:scale(.7) rotate(20deg)}}
+.rules{text-align:left}.rules h2{text-align:center}.rules ol{margin:0 0 6px;padding-left:1.3em}.rules li{margin:6px 0}.rules p{margin:8px 0;font-size:14px;color:#444}
+.hero{width:min(300px,70vw);aspect-ratio:1;margin:14px auto 26px;position:relative;border:4px solid var(--ink);border-radius:28px;overflow:hidden;background:var(--blue);box-shadow:0 6px 0 var(--ink)}
+.hero img{position:absolute;inset:0;width:100%;height:100%}
+.hero .q{position:absolute;right:14px;top:0;font:900 76px/1.1 "M PLUS Rounded 1c",sans-serif;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);transform:rotate(14deg);animation:wig 1.6s ease-in-out infinite}
+@keyframes wig{50%{transform:rotate(4deg) translateY(-4px)}}
+#home p{color:var(--ink);margin:10px auto 18px;max-width:30em}
+.tag{display:inline-block;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:6px 14px;box-shadow:0 3px 0 var(--ink)}
+.btns{display:flex;flex-direction:column;gap:14px;align-items:center}
+.btns button{width:min(320px,90%)}
+.join{display:flex;gap:10px;justify-content:center;align-items:center}
+.small{font-size:13px;color:var(--ink);margin-top:16px;padding:4px 12px;border-width:2px;box-shadow:none}
+</style>
+<section id="home" class="screen on">
+  <h1><svg class="spark s1" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 Q17 13 28 15 Q17 17 15 28 Q13 17 2 15 Q13 13 15 2Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg><img src="img/title2.png" alt="誰是柏根？" width="930" height="214"><svg class="spark s2" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 Q17 13 28 15 Q17 17 15 28 Q13 17 2 15 Q13 13 15 2Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg></h1>
+  <div class="hero" id="hero"><span class="q">?</span></div>
+  <div class="btns">
+    <button id="bLocal">一支手機・輪流玩</button>
+    <button id="bHost" disabled>開房間・兩支手機</button>
+    <div class="join"><input id="iCode" maxlength="4" placeholder="代碼" aria-label="房間代碼" autocomplete="off"><button id="bJoin" disabled>加入</button></div>
+    <button id="bRules">遊戲說明</button>
+    <span class="tag more">更多遊戲</span>
+    <button id="bLink">柏根記憶卡・兩人</button>
+    <button id="bDress">奇蹟柏柏</button>
+  </div>
+  <p class="small tag" id="netNote">連線中…兩支手機模式需要兩人都登入並能開啟這個頁面。</p>
+</section>
+
+<style>
+#lobby{text-align:center;color:var(--ink);padding-top:40px}
+#lobby .box{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:16px;box-shadow:0 5px 0 var(--ink);margin-bottom:16px}
+#lobby .code{font-size:64px;font-weight:700;letter-spacing:.2em;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;display:inline-block;padding:4px 22px;margin:14px 0;box-shadow:0 6px 0 var(--ink)}
+</style>
+<section id="lobby" class="screen">
+  <div class="box"><h2 style="font-size:32px;margin:0">房間代碼</h2>
+  <div class="code" id="lCode">----</div>
+  <p id="lMsg" style="margin:0">把代碼給朋友，等他加入…</p></div>
+  <div class="btns"><button id="lCopy" class="hide">複製邀請連結</button><button id="lBack">返回</button></div>
+</section>
+
+<style>
+#game{padding-top:10px}
+.top{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.mine{flex:none;width:96px;text-align:center;color:var(--ink);font-weight:700;font-size:13px}
+.mine .card{border-width:3px}
+.status{flex:1;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.status b{font-size:20px;line-height:1.2}
+.status span{font-size:14px;color:#444}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media(min-width:480px){.board{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{position:relative;aspect-ratio:1;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--blue);padding:0;box-shadow:none;min-height:0;display:block;width:100%}
+.card img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.card .n{position:absolute;left:4px;top:2px;font-size:12px;font-weight:700;color:var(--paper);-webkit-text-stroke:1px var(--ink);paint-order:stroke fill;z-index:3}
+.board .card{transition:transform .25s,filter .25s}
+.board .card.down{filter:grayscale(1) brightness(.45);transform:scale(.92)}
+.board .card.down::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(0,0,0,.35) 8px 11px);z-index:4}
+.guessing .board .card:not(.down){animation:wob .5s infinite alternate}
+@keyframes wob{to{transform:rotate(2deg)}}
+.bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.bar button{flex:1 1 0}
+#bGuess.on{background:var(--hot);color:var(--paper)}
+.log{margin-top:12px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px 12px;color:var(--ink);font-size:14px;max-height:150px;overflow:auto}
+.log div{display:flex;gap:6px;align-items:center;padding:2px 0}
+.log img{width:28px;height:28px;border-radius:6px;border:2px solid var(--ink)}
+</style>
+<section id="game" class="screen">
+  <div class="top">
+    <div class="mine"><div class="card" id="myCard"></div><span class="tag" style="padding:0 8px;margin-top:4px;border-width:2px;box-shadow:none">你的柏根</span></div>
+    <div class="status"><b id="sMain">…</b><span id="sSub"></span></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="bar">
+    <button id="bAsk">問問題</button>
+    <button id="bGuess">我知道了！</button>
+  </div>
+  <div class="log" id="log"></div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.panel{background:var(--paper);width:min(560px,100%);border:4px solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.panel h3{margin:0 0 4px;font-size:24px}
+.tabs{display:flex;gap:6px;margin:8px 0 10px}
+.tabs button{flex:1;padding:6px;min-height:44px;box-shadow:0 3px 0 var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--paper)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chips button{padding:0;border-radius:14px;overflow:hidden;aspect-ratio:1;box-shadow:0 3px 0 var(--ink)}
+.chips img{width:100%;height:100%;display:block}
+.chips button{position:relative}
+.center{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;background:rgba(0,0,0,.55);padding:20px}
+.pop{max-height:88vh;overflow:auto;background:var(--paper);border:4px solid var(--ink);border-radius:26px;padding:20px;text-align:center;width:min(380px,100%);box-shadow:0 8px 0 var(--ink)}
+.pop h2{font-size:34px;line-height:1.1;margin:4px 0 10px}
+.pop .big{width:150px;margin:6px auto 12px}
+.pop .chipq{width:110px;height:110px;border-radius:16px;border:3px solid var(--ink);display:block;margin:6px auto}
+.pop .ans{font-size:44px;font-weight:700}
+.yes{color:#1f8a3b}.no{color:var(--hot)}
+.pop .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#curtain{background:var(--pat)}
+</style>
+<style>
+#link,#dress{padding-top:10px}
+.bar2{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.bar2 .stat{flex:1;text-align:center;font-weight:700}
+.bar2 button{padding:6px 14px;min-height:44px}
+.bar2 .stat.on{background:var(--hot);color:var(--paper)}
+#mm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;perspective:900px}
+.mc{aspect-ratio:3/4;position:relative;padding:0;border:0;background:none;box-shadow:none;min-height:0;width:100%;border-radius:12px;transform-style:preserve-3d;transition:transform .45s}
+.mc:active{transform:none;box-shadow:none}.mc.up,.mc.up:active{transform:rotateY(180deg)}
+.mc .fa,.mc .ba{position:absolute;inset:0;border:3px solid var(--ink);border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mc .fa{transform:rotateY(180deg);background:var(--blue)}
+.mc .fa img{position:absolute;left:-12%;bottom:0;width:124%;height:auto}
+.mc.done .fa{filter:saturate(.4) brightness(.85)}
+.mc .ba{background:#fff}
+.mc .ba::before{content:"";position:absolute;inset:5px;border-radius:7px;border:2px solid #1f4f9e;background:conic-gradient(from 45deg,#1f4f9e 25%,#fff 0 50%,#1f4f9e 0 75%,#fff 0) 50% 0/22px 22px}
+#mmMsg{display:block;text-align:center;margin-bottom:10px;font-weight:700;font-size:18px}
+.more{margin-top:8px;font-size:14px;font-weight:700;padding:2px 12px;border-width:2px;box-shadow:none}
+#duPrev{width:min(300px,76vw);aspect-ratio:1;margin:0 auto 12px;position:relative;border:4px solid var(--ink);border-radius:26px;overflow:hidden;box-shadow:0 5px 0 var(--ink);background:var(--blue)}
+#duPrev img{position:absolute;inset:0;width:100%;height:100%}
+.dpanel{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:10px;box-shadow:0 4px 0 var(--ink)}
+.dpanel .tabs{margin-top:0;flex-wrap:wrap}.dpanel .tabs button{flex:1 1 0;min-width:0;padding:6px 2px}
+#duBody .chips button.on{outline:4px solid var(--hot);outline-offset:-4px}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sw button{aspect-ratio:1;border-radius:50%;padding:0;min-height:0;box-shadow:0 3px 0 var(--ink)}
+.sw button.on{outline:4px solid var(--hot);outline-offset:2px}
+.sw label{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700;margin-top:4px}
+.sw input{width:70px;height:46px;padding:2px;border:3px solid var(--ink);border-radius:12px;letter-spacing:0;text-transform:none;background:var(--paper)}
+.shot{width:min(280px,100%);border:3px solid var(--ink);border-radius:20px;display:block;margin:8px auto}
+</style>
+<section id="link" class="screen">
+  <div class="bar2"><button id="llBack" aria-label="回首頁">←</button><span class="stat tag" id="mmP0">玩家1</span><span class="stat tag" id="mmP1">玩家2</span></div>
+  <span class="tag" id="mmMsg">記住位置！</span>
+  <div id="mm"></div>
+</section>
+<section id="dress" class="screen">
+  <div class="bar2"><button id="duBack" aria-label="回首頁">←</button><span class="stat tag">奇蹟柏柏</span><button id="duRand">隨機</button></div>
+  <div id="duPrev"></div>
+  <div class="dpanel"><div class="tabs" id="duTabs"></div><div id="duBody"></div></div>
+  <div class="bar"><button id="duSave">完成・存成圖片</button></div>
+</section>
+
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<button id="mute" aria-label="背景音樂開關"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#111"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<div class="sheet hide" id="askSheet">
+  <div class="panel">
+    <h3>他有沒有…？</h3>
+    <div class="tabs" id="tabs"></div>
+    <div class="chips" id="chips"></div>
+    <div class="row" style="display:flex;justify-content:center;margin-top:12px"><button id="askClose">取消</button></div>
+  </div>
+</div>
+<div class="center hide" id="pop"><div class="pop" id="popIn"></div></div>
+<div class="center hide" id="curtain"><div class="pop" id="curIn"></div></div>
+
+<script>window.BG_SUPA={url:"https://jjxaexqgrnhshycddnaj.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqeGFleHFncm5oc2h5Y2RkbmFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTk3NzMsImV4cCI6MjExMjU3NTc3M30.Y0b2wXrQnZZyGXXWWHkUXfjWDLTTRq99D468b76uNOE"}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const CAT={g:{name:'手勢',n:8},e:{name:'眼睛',n:8},m:{name:'嘴巴',n:9},a:{name:'飾品',n:16}};
+const SLOT={head:[2,4,6,8,13,15],eye:[3,10,11,12,14],face:[0,1,5,7,9]};
+const ORDER=['e','m','face','eye','g','head'];
+const N=20;
+
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const slotOf=i=>Object.keys(SLOT).find(k=>SLOT[k].includes(i));
+
+function makeBoard(seed){
+  const r=rng(seed),seen=new Set(),out=[];
+  while(out.length<N){
+    const c={g:r()<.25?-1:Math.floor(r()*8),e:Math.floor(r()*8),m:Math.floor(r()*9),a:[],brow:false};c.brow=c.e!==4&&r()<.35;
+    let slots=Object.keys(SLOT);
+    if(c.e===3)slots=slots.filter(s=>s!=='eye');
+    const k=r()<.5?1:2;
+    for(let j=0;j<k&&slots.length;j++){const s=pick(r,slots);slots=slots.filter(x=>x!==s);c.a.push(pick(r,SLOT[s]))}
+    c.a.sort((x,y)=>x-y);
+    const key=[c.g,c.e,c.m,c.brow?1:0,...c.a].join();
+    if(!seen.has(key)){seen.add(key);out.push(c)}
+  }
+  return out;
+}
+function layers(c){
+  const L=['base'];
+  for(const o of ORDER){
+    if(o in CAT){if(!(o==='g'&&c.g<0))L.push(o+c[o]);if(o==='e'&&c.brow)L.push('brow')}
+    else c.a.filter(i=>slotOf(i)===o&&i!==5).forEach(i=>L.push('a'+i));
+  }
+  if(c.a.includes(5))L.push('a5');
+  return L;
+}
+function cardHTML(c,label){return layers(c).map(l=>`<img src="img/${l}.png" alt="" decoding="async">`).join('')+(label?`<span class="n">${label}</span>`:'')}
+const has=(c,p)=>{if(p==='brow')return !!c.brow;if(p==='gnone')return c.g<0;const k=p[0],i=+p.slice(1);return k==='a'?c.a.includes(i):c[k]===i};
+const chip=p=>`img/c_${p}.jpg`;
+
+// hero
+$('hero').insertAdjacentHTML('afterbegin','<img src="img/cover.jpg" alt="柏根">');
+
+// ---------- state ----------
+let S=null,room=null,R=null,unsub=null,myPres={},lastPeer=null;
+const fresh=(mode,seed)=>({mode,seed,board:makeBoard(seed),secret:[null,null],flips:[[],[]],t:0,me:0,log:[],over:null,pending:null,answered:-1,ready:[false,false]});
+const turnP=()=>S.t%2;
+const viewer=()=>S.mode==='local'?turnP():S.me;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function popup(html,btns){
+  $('popIn').innerHTML=html;
+  const row=document.createElement('div');row.className='row';
+  (btns||[['好',null]]).forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('pop').classList.add('hide');f&&f()};row.append(b)});
+  $('popIn').append(row);$('pop').classList.remove('hide');
+}
+function curtain(html,btn,f){
+  $('curIn').innerHTML=html;const b=document.createElement('button');b.textContent=btn;
+  b.onclick=()=>{$('curtain').classList.add('hide');f&&f()};
+  const row=document.createElement('div');row.className='row';row.append(b);$('curIn').append(row);
+  $('curtain').classList.remove('hide');
+}
+
+// ---------- render ----------
+let guessing=false;
+function render(){
+  if(!S)return;
+  const v=viewer(),mine=S.secret[v];
+  $('myCard').innerHTML=mine==null?'':cardHTML(S.board[mine]);
+  const fl=S.flips[v];
+  $('board').innerHTML=S.board.map((c,i)=>`<button class="card${fl.includes(i)?' down':''}" data-i="${i}" aria-label="角色 ${i+1}">${cardHTML(c,i+1)}</button>`).join('');
+  const myTurn=turnP()===v&&!S.over&&S.secret[0]!=null&&S.secret[1]!=null;
+  const waiting=!!S.pending;
+  $('bAsk').disabled=!myTurn||waiting;$('bGuess').disabled=!myTurn||waiting;
+  $('bGuess').classList.toggle('on',guessing);$('game').classList.toggle('guessing',guessing);
+  const who=p=>S.mode==='local'?`玩家 ${p+1}`:(p===S.me?'你':'對方');
+  if(S.over){$('sMain').textContent=S.over.win===v||(S.mode==='local')?`${who(S.over.win)} 贏了！`:'對方贏了';$('sSub').textContent='';}
+  else if(S.secret[0]==null||S.secret[1]==null){$('sMain').textContent='等待抽柏根…';$('sSub').textContent='';}
+  else if(guessing){$('sMain').textContent='點一張你覺得是柏根的';$('sSub').textContent='猜錯就輸了！再按一次取消';}
+  else if(myTurn){$('sMain').textContent=waiting?'等對方回答…':(S.mode==='local'?`玩家 ${v+1} 的回合`:'輪到你');$('sSub').textContent='點卡片蓋掉不可能的人';}
+  else{$('sMain').textContent='對方在想…';$('sSub').textContent='點卡片蓋掉不可能的人';}
+  const left=S.board.length-fl.length;if(!S.over&&!guessing)$('sSub').textContent+=`・剩 ${left} 人`;
+  $('log').innerHTML=S.log.slice().reverse().map(l=>`<div>${l.p?`<img src="${chip(l.p)}" alt="">`:''}<span>${esc(l.s)}</span></div>`).join('')||'<div>還沒有人問問題</div>';
+  snap();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+$('board').addEventListener('click',e=>{
+  const b=e.target.closest('.card');if(!b||!S)return;const i=+b.dataset.i,v=viewer();
+  if(guessing){
+    if(S.flips[v].includes(i))return;
+    guessing=false;
+    popup(`<h2>確定他是柏根？</h2><div class="card big">${cardHTML(S.board[i],i+1)}</div>`,[['再想想',render],['就是他！',()=>doGuess(i)]]);
+    render();return;
+  }
+  const f=S.flips[v],k=f.indexOf(i);k<0?f.push(i):f.splice(k,1);
+  b.classList.toggle('down');snap();
+});
+
+// ---------- ask ----------
+let tab='g';
+function drawAsk(){
+  $('tabs').innerHTML=Object.keys(CAT).map(k=>`<button data-k="${k}" class="${k===tab?'on':''}">${CAT[k].name}</button>`).join('');
+  const ps=Array.from({length:CAT[tab].n},(_,i)=>tab+i);if(tab==='e')ps.push('brow');if(tab==='g')ps.push('gnone');
+  $('chips').innerHTML=ps.map((p,i)=>`<button data-p="${p}" aria-label="${p==='gnone'?'沒有手勢':p==='brow'?'挑眉':CAT[tab].name+' '+(i+1)}"><img src="${chip(p)}" alt=""></button>`).join('');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;drawAsk()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('askSheet').classList.add('hide');doAsk(b.dataset.p)}};
+$('bAsk').onclick=()=>{guessing=false;drawAsk();$('askSheet').classList.remove('hide');render()};
+$('askClose').onclick=()=>$('askSheet').classList.add('hide');
+$('bGuess').onclick=()=>{guessing=!guessing;render()};
+
+function answerLocal(p){return has(S.board[S.secret[1-turnP()]],p)}
+function afterAnswer(p,ans,asker){
+  const nm=S.mode==='local'?`玩家 ${asker+1}`:(asker===S.me?'你':'對方');
+  S.log.push({p,s:`${nm}問：有這個嗎？→ ${ans?'有':'沒有'}`});
+}
+function doAsk(p){
+  if(S.mode==='local'){
+    const ans=answerLocal(p),a=turnP();afterAnswer(p,ans,a);render();
+    popup(`<img class="chipq" src="${chip(p)}" alt=""><div>對方的柏根…</div><div class="ans ${ans?'yes':'no'}">${ans?'有！':'沒有'}</div><div style="font-size:14px">把不符合的人蓋掉，再交給下一位</div>`,[['蓋好了，換人',()=>{S.t++;handoff()}]]);
+  }else{
+    S.pending={kind:'q',t:S.t,r:S.round,p};send();render();
+  }
+}
+function doGuess(i){
+  if(S.mode==='local'){
+    const a=turnP(),ok=S.secret[1-a]===i;finish(ok?a:1-a,ok,i);
+  }else{S.pending={kind:'g',t:S.t,r:S.round,i};send();render()}
+}
+function finish(win,ok,guessIdx){
+  S.over={win};render();
+  const iWon=S.mode==='local'?true:win===S.me;
+  const title=S.mode==='local'?`玩家 ${win+1} 贏了！`:(iWon?'你贏了！':'你輸了…');
+  const msg=ok?'猜中柏根了':'猜錯了，柏根不是那一位';
+  let extra='';
+  if(S.mode==='local')extra=`<div style="display:flex;gap:10px;justify-content:center">${[0,1].map(p=>`<div style="width:110px"><div class="card">${cardHTML(S.board[S.secret[p]])}</div>玩家 ${p+1} 的柏根</div>`).join('')}</div>`;
+  else if(S.oppSecret!=null)extra=`<div style="width:130px;margin:auto"><div class="card">${cardHTML(S.board[S.oppSecret])}</div>對方的柏根</div>`;
+  popup(`<h2>${title}</h2><div>${msg}</div>${extra}`,[['再來一局',again],['回首頁',home]]);
+}
+
+// ---------- local mode ----------
+function startLocal(){
+  S=fresh('local',(Math.random()*2**31)|0);show('game');render();
+  drawSecretLocal(0);
+}
+function drawSecretLocal(p){
+  curtain(`<h2>玩家 ${p+1}</h2><div>${p===0?'先別讓玩家 2 看！':'換玩家 2 拿手機，玩家 1 別偷看'}</div>`,'抽我的柏根',()=>{
+    S.secret[p]=Math.floor(Math.random()*N);render();
+    popup(`<h2>你的柏根</h2><div class="card big">${cardHTML(S.board[S.secret[p]])}</div><div>記住他！對方要猜的就是他</div>`,[['記住了',()=>{p===0?drawSecretLocal(1):handoff()}]]);
+  });
+  $('myCard').innerHTML='';
+}
+function handoff(){
+  guessing=false;
+  $('board').innerHTML='';$('myCard').innerHTML='';
+  curtain(`<h2>換玩家 ${turnP()+1}</h2><div>把手機交出去，對方不要偷看</div>`,'我準備好了',render);
+}
+function again(){
+  if(S.mode==='local')startLocal();
+  else if(S.me===0)hostNewRound();
+  else {S.over=null;render();popup('<h2>等房主開新局…</h2>')}
+}
+function home(){
+  if(R){R.leave().catch(()=>{});R=null}
+  if(unsub){unsub();unsub=null}
+  S=null;show('home');snap();
+}
+$('bLocal').onclick=startLocal;
+$('bRules').onclick=()=>popup(`<div class="rules"><h2>遊戲說明</h2><ol>
+<li>兩位玩家各抽一位<b>柏根</b>，那就是對方要猜的人，別讓對方看到。</li>
+<li>每位柏根由這些部件組成：<b>手勢</b>（也可能沒有）、<b>眼睛</b>（有的會挑眉）、<b>嘴巴</b>，加上 1～2 個<b>飾品</b>。</li>
+<li>輪到你時按「問問題」，選一個部件，問對方的柏根有沒有。系統會自動照實回答。</li>
+<li>點卡片把不可能的人蓋掉，再點一次可以翻回來。</li>
+<li>有把握時按「我知道了！」再點一張卡。<b>猜中就贏，猜錯就輸。</b></li>
+</ol><p>一支手機：兩人輪流傳手機，換人時畫面會先遮住，別偷看。</p><p>兩支手機：一人按「開房間」，把代碼或邀請連結傳給朋友，朋友輸入代碼加入。</p></div>`,[['開始玩',null]]);
+
+// ---------- online mode (room presence) ----------
+const code4=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+function setP(patch){Object.assign(myPres,patch);R&&R.presence(patch).catch(()=>{})}
+function send(){
+  const p=S.pending,a=S.myAns;
+  setP({app:'bg',seed:S.seed,round:S.round,ready:S.secret[S.me]!=null,q:p||null,a:a||null});
+}
+async function connect(name){
+  if(window.BG_SUPA&&window.supabase){
+    const sb=window.supabase.createClient(BG_SUPA.url,BG_SUPA.key);
+    const id=Math.random().toString(36).slice(2);
+    const ch=sb.channel(name,{config:{presence:{key:id}}});
+    let fns=[];const st={};
+    const peers=()=>Object.entries(ch.presenceState()).map(([k,m])=>({isMe:k===id,sameTab:k===id,kind:'viewer',presence:m[m.length-1]||{}}));
+    ch.on('presence',{event:'sync'},()=>{const p=peers();fns.forEach(f=>f({peers:p}))});
+    await new Promise((ok,no)=>{const t=setTimeout(()=>no('timeout'),12000);ch.subscribe(x=>{if(x==='SUBSCRIBED'){clearTimeout(t);ok()}else if(x==='CHANNEL_ERROR'||x==='TIMED_OUT'){clearTimeout(t);no(x)}})});
+    return{presence:async p=>{Object.assign(st,p);await ch.track({...st})},
+      onPeers:f=>{fns.push(f);setTimeout(()=>f({peers:peers()}),0);return()=>{fns=fns.filter(x=>x!==f)}},
+      peers,leave:async()=>{try{await ch.untrack()}catch(e){}sb.removeChannel(ch)}};
+  }
+  return room.join(name);
+}
+async function enter(code,host){
+  if(!room&&!window.BG_SUPA)return;
+  show('lobby');$('lCode').textContent=code;$('lCopy').classList.toggle('hide',!(window.BG_SUPA&&host));$('lCopy').textContent='複製邀請連結';$('lMsg').textContent=host?'把代碼給朋友，等他加入…':'加入中…';
+  try{R=await connect('bg-'+code.toLowerCase())}catch(e){$('lMsg').textContent='加不進房間，請再試一次';return}
+  myPres={};
+  if(host){S=fresh('online',(Math.random()*2**31)|0);S.round=1;S.me=0;setP({app:'bg',role:0,seed:S.seed,round:1,ready:false,q:null,a:null})}
+  else{S=null;setP({app:'bg',role:1,ready:false,q:null,a:null})}
+  S&&(S.code=code);
+  unsub=R.onPeers(onPeers);
+}
+function opp(peers){return peers.find(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.app==='bg')||peers.find(p=>p.isMe&&!p.sameTab&&p.presence&&p.presence.app==='bg')}
+function onPeers(ch){
+  const o=opp(ch.peers);lastPeer=o;
+  if(!o){if(S&&S.mode==='online'&&S.started&&!S.over)$('sSub').textContent='對方離線了…';return}
+  const P=o.presence;
+  // joiner adopts host seed/round
+  if(P.role===0&&(!S||S.seed!==P.seed||S.round!==P.round)){
+    const code=S&&S.code;S=fresh('online',P.seed);S.me=1;S.round=P.round;S.code=code;S.myAns=null;send();
+  }
+  if(!S)return;
+  if(!S.started){S.started=true;show('game');render();drawSecretOnline()}
+  const rdy=!!P.ready&&P.round===S.round;
+  if(rdy&&S.secret[1-S.me]==null)S.secret[1-S.me]=-1; // drawn, unknown to us
+  // answer opponent's question
+  const q=P.q;
+  if(q&&q.r===S.round&&q.t===S.t&&turnP()!==S.me&&S.secret[S.me]!=null&&S.answered!==q.t){
+    S.answered=q.t;
+    if(q.kind==='q'){
+      const ans=has(S.board[S.secret[S.me]],q.p);
+      S.myAns={t:q.t,r:S.round,ans,kind:'q'};send();
+      afterAnswer(q.p,ans,1-S.me);S.t++;render();
+      popup(`<div>對方問你的柏根有沒有…</div><img class="chipq" src="${chip(q.p)}" alt=""><div class="ans ${ans?'yes':'no'}">${ans?'有':'沒有'}</div><div style="font-size:14px">已自動回答，換你了</div>`);
+    }else if(q.kind==='g'){
+      const ok=q.i===S.secret[S.me];
+      S.myAns={t:q.t,r:S.round,ok,kind:'g',s:S.secret[S.me]};send();
+      S.oppSecret=null;finish(ok?1-S.me:S.me,ok,q.i);
+    }
+  }
+  // receive answer to my question
+  const a=P.a,pd=S.pending;
+  if(a&&pd&&a.r===S.round&&a.t===pd.t&&a.kind===pd.kind){
+    S.pending=null;send();
+    if(a.kind==='q'){
+      afterAnswer(pd.p,a.ans,S.me);S.t++;render();
+      popup(`<img class="chipq" src="${chip(pd.p)}" alt=""><div>對方的柏根…</div><div class="ans ${a.ans?'yes':'no'}">${a.ans?'有！':'沒有'}</div><div style="font-size:14px">把不符合的人蓋掉吧</div>`);
+    }else{S.oppSecret=a.ok?pd.i:a.s;finish(a.ok?S.me:1-S.me,a.ok,pd.i)}
+  }
+  render();
+}
+function drawSecretOnline(){
+  curtain('<h2>抽你的柏根</h2><div>對方要猜的就是他</div>','抽！',()=>{
+    S.secret[S.me]=Math.floor(Math.random()*N);send();render();
+    R&&onPeers({peers:R.peers()});
+    popup(`<h2>你的柏根</h2><div class="card big">${cardHTML(S.board[S.secret[S.me]])}</div><div>${S.me===0?'你先問':'對方先問'}</div>`);
+  });
+}
+function hostNewRound(){
+  const code=S.code;S=fresh('online',(Math.random()*2**31)|0);S.me=0;S.code=code;
+  S.round=(myPres.round||1)+1;S.started=true;S.myAns=null;send();render();drawSecretOnline();
+}
+$('bHost').onclick=()=>enter(code4(),true);
+$('bJoin').onclick=()=>{const c=$('iCode').value.trim().toUpperCase();if(/^[A-Z0-9]{4}$/.test(c))enter(c,false)};
+$('iCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()});
+$('lBack').onclick=home;
+$('lCopy').onclick=async()=>{const u=location.origin+location.pathname+'#'+$('lCode').textContent;try{await navigator.clipboard.writeText(u);$('lCopy').textContent='已複製！'}catch(e){$('lMsg').textContent=u}};
+
+// ---------- 記憶卡牌 ----------
+let MM=null,mmT=null;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmEl=i=>$('mm').querySelector(`[data-i="${i}"]`);
+function mmNew(){
+  const accs=shuf([...Array(16).keys()]).slice(0,10);
+  const kinds=accs.map(a=>({g:Math.random()<.3?-1:Math.floor(Math.random()*8),e:Math.floor(Math.random()*8),m:Math.floor(Math.random()*9),a:[a],brow:false}));
+  MM={kinds,cards:shuf(kinds.flatMap((k,i)=>[i,i])),up:[],done:new Set(),p:0,sc:[0,0],lock:true};
+  show('link');
+  $('mm').innerHTML=MM.cards.map((k,i)=>`<button class="mc up" data-i="${i}" aria-label="牌 ${i+1}"><span class="ba"></span><span class="fa">${cardHTML(MM.kinds[k])}</span></button>`).join('');
+  mmScore();let n=10;$('mmMsg').textContent=`記住位置！${n}`;
+  clearInterval(mmT);mmT=setInterval(()=>{
+    n--;if(n>0){$('mmMsg').textContent=`記住位置！${n}`;return}
+    clearInterval(mmT);$('mm').querySelectorAll('.mc').forEach(c=>c.classList.remove('up'));MM.lock=false;mmScore();
+  },1000);
+}
+function mmScore(){
+  [0,1].forEach(p=>{$('mmP'+p).textContent=`玩家${p+1}　${MM.sc[p]} 分`;$('mmP'+p).classList.toggle('on',!MM.lock&&MM.p===p)});
+  if(!MM.lock)$('mmMsg').textContent=`輪到玩家 ${MM.p+1} 翻牌`;
+}
+$('mm').addEventListener('click',e=>{
+  const b=e.target.closest('.mc');if(!b||!MM||MM.lock)return;
+  const i=+b.dataset.i;if(MM.done.has(i)||MM.up.includes(i))return;
+  b.classList.add('up');MM.up.push(i);if(MM.up.length<2)return;
+  const[a,c]=MM.up;MM.lock=true;
+  if(MM.cards[a]===MM.cards[c]){
+    setTimeout(()=>{
+      MM.done.add(a);MM.done.add(c);mmEl(a).classList.add('done');mmEl(c).classList.add('done');
+      MM.sc[MM.p]++;MM.up=[];MM.lock=false;
+      if(MM.done.size===MM.cards.length)return mmEnd();
+      mmScore();$('mmMsg').textContent=`配對成功！玩家 ${MM.p+1} 繼續翻`;
+    },500);
+  }else{
+    $('mmMsg').textContent='不一樣！換人';
+    setTimeout(()=>{mmEl(a).classList.remove('up');mmEl(c).classList.remove('up');MM.up=[];MM.p=1-MM.p;MM.lock=false;mmScore()},1200);
+  }
+});
+function mmEnd(){
+  MM.lock=true;mmScore();const[s0,s1]=MM.sc;
+  $('mmMsg').textContent='全部翻完了！';
+  popup(`<h2>${s0===s1?'平手！':`玩家 ${s0>s1?1:2} 贏了！`}</h2><div>玩家1　${s0} 分　｜　玩家2　${s1} 分</div>`,[['再玩一次',mmNew],['回首頁',()=>show('home')]]);
+}
+$('llBack').onclick=()=>{clearInterval(mmT);show('home')};
+$('bLink').onclick=mmNew;
+
+// ---------- 換裝 ----------
+const BGS=['#5b93d3','#ffd35c','#ff8fab','#9be3b0','#c7a6ff','#ff7a59','#8fd3ff','#fff7d7','#ffffff','#222222'];
+const DU={g:0,e:0,brow:false,m:0,a:[],bg:'#5b93d3'};let duTab='g';
+const DTABS=[['g','手勢'],['e','眼睛'],['m','嘴巴'],['a','飾品'],['bg','背景']];
+const duLayers=()=>layers(DU).map(l=>l==='base'?'base_t':l);
+function duDraw(){
+  $('duPrev').style.background=DU.bg;
+  $('duPrev').innerHTML=duLayers().map(l=>`<img src="img/${l}.png" alt="">`).join('');
+  $('duTabs').innerHTML=DTABS.map(([k,n])=>`<button data-k="${k}" class="${k===duTab?'on':''}">${n}</button>`).join('');
+  if(duTab==='bg'){
+    $('duBody').innerHTML=`<div class="sw">${BGS.map(c=>`<button data-bg="${c}" class="${c===DU.bg?'on':''}" style="background:${c}" aria-label="背景 ${c}"></button>`).join('')}<label>自訂顏色 <input type="color" id="duColor" value="${DU.bg}"></label></div>`;
+    $('duColor').oninput=e=>{DU.bg=e.target.value;$('duPrev').style.background=DU.bg;$('duBody').querySelectorAll('.sw button').forEach(b=>b.classList.remove('on'))};
+    return;
+  }
+  let ps=Array.from({length:CAT[duTab].n},(_,i)=>duTab+i);
+  if(duTab==='g')ps.unshift('gnone');if(duTab==='e')ps.push('brow');
+  const on=p=>p==='gnone'?DU.g<0:p==='brow'?DU.brow:p[0]==='a'?DU.a.includes(+p.slice(1)):DU[p[0]]===+p.slice(1);
+  $('duBody').innerHTML=`<div class="chips">${ps.map(p=>`<button data-p="${p}" class="${on(p)?'on':''}" aria-label="${p}"><img src="${chip(p)}" alt=""></button>`).join('')}</div>`;
+}
+$('duTabs').onclick=e=>{const b=e.target.closest('button');if(b){duTab=b.dataset.k;duDraw()}};
+$('duBody').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.bg){DU.bg=b.dataset.bg;duDraw();return}
+  const p=b.dataset.p;if(!p)return;
+  if(p==='gnone')DU.g=-1;else if(p==='brow')DU.brow=!DU.brow;
+  else if(p[0]==='a'){const i=+p.slice(1),s=slotOf(i);DU.a=DU.a.includes(i)?DU.a.filter(x=>x!==i):[...DU.a.filter(x=>slotOf(x)!==s),i]}
+  else DU[p[0]]=+p.slice(1);
+  duDraw();
+};
+$('duRand').onclick=()=>{
+  const r=n=>Math.floor(Math.random()*n);
+  DU.g=Math.random()<.25?-1:r(8);DU.e=r(8);DU.m=r(9);DU.brow=Math.random()<.3;
+  const sl=shuf(Object.keys(SLOT)).slice(0,1+r(2));DU.a=sl.map(s=>SLOT[s][r(SLOT[s].length)]);
+  DU.bg=BGS[r(BGS.length)];duDraw();
+};
+$('duSave').onclick=async()=>{
+  const cv=document.createElement('canvas');cv.width=cv.height=600;const x=cv.getContext('2d');
+  x.fillStyle=DU.bg;x.fillRect(0,0,600,600);
+  for(const l of duLayers()){const im=new Image();im.src=`img/${l}.png`;try{await im.decode();x.drawImage(im,0,0,600,600)}catch(e){}}
+  let url='';try{url=cv.toDataURL('image/png')}catch(e){}
+  if(!url){popup('<h2>存圖失敗</h2><div>請直接截圖保存</div>');return}
+  popup(`<h2>我的柏根</h2><img class="shot" src="${url}" alt="我的柏根"><div style="font-size:14px">長按（或右鍵）圖片就能存到相簿</div>${window.BG_SUPA?`<a href="${url}" download="my-bogen.png" style="display:inline-block;margin-top:8px;font-weight:700;color:var(--ink)">下載圖片</a>`:''}`,[['好',null]]);
+};
+$('duBack').onclick=()=>show('home');
+$('bDress').onclick=()=>{show('dress');duDraw()};
+
+// ---------- 背景音樂 ----------
+{
+  const a=$('bgm');a.volume=.45;let off=false;
+  try{off=localStorage.getItem('bg-mute')==='1'}catch(e){}
+  const ui=()=>$('mute').classList.toggle('off',off);ui();
+  const go=()=>{if(!off&&a.paused)a.play().catch(()=>{})};
+  addEventListener('pointerdown',e=>{if(e.target.closest('#mute'))return;go()},true);
+  $('mute').onclick=()=>{off=!off;try{localStorage.setItem('bg-mute',off?'1':'0')}catch(e){}ui();off?a.pause():a.play().catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)a.pause();else go()});
+}
+// ---------- hot reload keep ----------
+function snap(){try{window.claude?.hot?.snapshot(()=>S&&S.mode==='local'?{S}:{})}catch(e){}}
+function start(d){if(d&&d.S&&d.S.mode==='local'){S=d.S;S.board=makeBoard(S.seed);show('game');render()}}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+(async()=>{
+  try{room=await window.claude?.use?.('room')}catch(e){room=null}
+  if(window.BG_SUPA&&location.hash.length===5){$('iCode').value=location.hash.slice(1);}
+  if(room||window.BG_SUPA){$('bHost').disabled=false;$('bJoin').disabled=false;$('netNote').textContent=window.BG_SUPA?'兩支手機模式：開房間後把邀請連結傳給朋友。':'兩支手機模式：兩人都要登入並能開啟這個頁面。';if(window.BG_SUPA&&location.hash.length===5)$('bJoin').click()}
+  else $('netNote').textContent='這裡無法連線，先用「一支手機・輪流玩」吧。';
+})();
+}
+</script>
+</body>
+</html>
