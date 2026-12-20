@@ -66,13 +66,15 @@ body:has(#home.on) #mute{top:calc(12px + env(safe-area-inset-top));right:calc(72
 
 <style>
 #lobby{text-align:center;color:var(--ink);padding-top:40px}
+#lobby .modes{display:flex;gap:8px;margin-top:14px}#lobby .modes button{flex:1;padding:8px 4px}#lobby .modes button.on{background:var(--ink);color:var(--paper)}
 #lobby .box{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:16px;box-shadow:0 5px 0 var(--ink);margin-bottom:16px}
 #lobby .code{font-size:64px;font-weight:700;letter-spacing:.2em;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;display:inline-block;padding:4px 22px;margin:14px 0;box-shadow:0 6px 0 var(--ink)}
 </style>
 <section id="lobby" class="screen">
   <div class="box"><h2 style="font-size:32px;margin:0">房間代碼</h2>
   <div class="code" id="lCode">----</div>
-  <p id="lMsg" style="margin:0">把代碼給朋友，等他加入…</p></div>
+  <p id="lMsg" style="margin:0">把代碼給朋友，等他加入…</p>
+  <div class="modes" id="lModes"><button data-m="gw" class="on">誰是柏根？</button><button data-m="mm">記憶卡牌</button></div></div>
   <div class="btns"><button id="lCopy" class="hide">複製邀請連結</button><button id="lBack">返回</button></div>
 </section>
 
@@ -132,7 +134,7 @@ body:has(#home.on) #mute{top:calc(12px + env(safe-area-inset-top));right:calc(72
 .pop .chipq{width:110px;height:110px;border-radius:16px;border:3px solid var(--ink);display:block;margin:6px auto}
 .pop .ans{font-size:44px;font-weight:700}
 .yes{color:#1f8a3b}.no{color:var(--hot)}
-.pop .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.pop .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
 #curtain{background:var(--pat)}
 </style>
 <style>
@@ -195,7 +197,7 @@ body:has(#home.on) #mute{top:calc(12px + env(safe-area-inset-top));right:calc(72
 <script>
 {
 const $=i=>document.getElementById(i);
-const CAT={g:{name:'手勢',n:8},e:{name:'眼睛',n:8},m:{name:'嘴巴',n:9},a:{name:'飾品',n:16}};
+const CAT={g:{name:'手勢',n:8},e:{name:'眼睛',n:8},m:{name:'嘴巴',n:10},a:{name:'飾品',n:16}};
 const SLOT={head:[2,4,6,8,13,15],eye:[3,10,11,12,14],face:[0,1,5,7,9]};
 const ORDER=['e','m','face','eye','g','head'];
 const N=20;
@@ -207,10 +209,10 @@ const slotOf=i=>Object.keys(SLOT).find(k=>SLOT[k].includes(i));
 function makeBoard(seed){
   const r=rng(seed),seen=new Set(),out=[];
   while(out.length<N){
-    const c={g:r()<.25?-1:Math.floor(r()*8),e:Math.floor(r()*8),m:Math.floor(r()*9),a:[],brow:false};c.brow=c.e!==4&&r()<.35;
+    const c={g:r()<.25?-1:Math.floor(r()*8),e:Math.floor(r()*8),m:Math.floor(r()*10),a:[],brow:false};c.brow=c.e!==4&&r()<.35;
     let slots=Object.keys(SLOT);
     if(c.e===3)slots=slots.filter(s=>s!=='eye');
-    const k=r()<.5?1:2;
+    const k=r()<.2?0:r()<.55?1:2;
     for(let j=0;j<k&&slots.length;j++){const s=pick(r,slots);slots=slots.filter(x=>x!==s);c.a.push(pick(r,SLOT[s]))}
     c.a.sort((x,y)=>x-y);
     const key=[c.g,c.e,c.m,c.brow?1:0,...c.a].join();
@@ -228,7 +230,7 @@ function layers(c){
   return L;
 }
 function cardHTML(c,label){return layers(c).map(l=>`<img src="img/${l}.png" alt="" decoding="async">`).join('')+(label?`<span class="n">${label}</span>`:'')}
-const has=(c,p)=>{if(p==='brow')return !!c.brow;if(p==='gnone')return c.g<0;const k=p[0],i=+p.slice(1);return k==='a'?c.a.includes(i):c[k]===i};
+const has=(c,p)=>{if(p==='brow')return !!c.brow;if(p==='gnone')return c.g<0;if(p==='anone')return c.a.length===0;const k=p[0],i=+p.slice(1);return k==='a'?c.a.includes(i):c[k]===i};
 const chip=p=>`img/c_${p}.jpg`;
 
 // hero
@@ -236,8 +238,8 @@ $('hero').insertAdjacentHTML('afterbegin','<img src="img/cover.jpg" alt="柏根"
 
 // ---------- state ----------
 let S=null,room=null,R=null,unsub=null,myPres={},lastPeer=null;
-const fresh=(mode,seed)=>({mode,seed,board:makeBoard(seed),secret:[null,null],flips:[[],[]],t:0,me:0,log:[],over:null,pending:null,answered:-1,ready:[false,false]});
-const turnP=()=>S.t%2;
+const fresh=(mode,seed)=>({mode,seed,board:makeBoard(seed),secret:[null,null],flips:[[],[]],t:0,me:0,first:0,log:[],over:null});
+const turnP=()=>(S.first+S.t)%2;
 const viewer=()=>S.mode==='local'?turnP():S.me;
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
@@ -294,8 +296,8 @@ $('board').addEventListener('click',e=>{
 let tab='g';
 function drawAsk(){
   $('tabs').innerHTML=Object.keys(CAT).map(k=>`<button data-k="${k}" class="${k===tab?'on':''}">${CAT[k].name}</button>`).join('');
-  const ps=Array.from({length:CAT[tab].n},(_,i)=>tab+i);if(tab==='e')ps.push('brow');if(tab==='g')ps.push('gnone');
-  $('chips').innerHTML=ps.map((p,i)=>`<button data-p="${p}" aria-label="${p==='gnone'?'沒有手勢':p==='brow'?'挑眉':CAT[tab].name+' '+(i+1)}"><img src="${chip(p)}" alt=""></button>`).join('');
+  const ps=Array.from({length:CAT[tab].n},(_,i)=>tab+i);if(tab==='e')ps.push('brow');if(tab==='g')ps.push('gnone');if(tab==='a')ps.unshift('anone');
+  $('chips').innerHTML=ps.map((p,i)=>`<button data-p="${p}" aria-label="${p==='anone'?'沒有飾品':p==='gnone'?'沒有手勢':p==='brow'?'挑眉':CAT[tab].name+' '+(i+1)}"><img src="${chip(p)}" alt=""></button>`).join('');
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;drawAsk()}};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){$('askSheet').classList.add('hide');doAsk(b.dataset.p)}};
@@ -312,14 +314,12 @@ function doAsk(p){
   if(S.mode==='local'){
     const ans=answerLocal(p),a=turnP();afterAnswer(p,ans,a);render();
     popup(`<img class="chipq" src="${chip(p)}" alt=""><div>對方的柏根…</div><div class="ans ${ans?'yes':'no'}">${ans?'有！':'沒有'}</div><div style="font-size:14px">把不符合的人蓋掉，再交給下一位</div>`,[['蓋好了，換人',()=>{S.t++;handoff()}]]);
-  }else{
-    S.pending={kind:'q',t:S.t,r:S.round,p};send();render();
-  }
+  }else{S.acts[S.me].push({k:'q',p});send();gwSync()}
 }
 function doGuess(i){
   if(S.mode==='local'){
     const a=turnP(),ok=S.secret[1-a]===i;finish(ok?a:1-a,ok,i);
-  }else{S.pending={kind:'g',t:S.t,r:S.round,i};send();render()}
+  }else{S.acts[S.me].push({k:'g',i});send();gwSync()}
 }
 function finish(win,ok,guessIdx){
   S.over={win};render();
@@ -328,8 +328,8 @@ function finish(win,ok,guessIdx){
   const msg=ok?'猜中柏根了':'猜錯了，柏根不是那一位';
   let extra='';
   if(S.mode==='local')extra=`<div style="display:flex;gap:10px;justify-content:center">${[0,1].map(p=>`<div style="width:110px"><div class="card">${cardHTML(S.board[S.secret[p]])}</div>玩家 ${p+1} 的柏根</div>`).join('')}</div>`;
-  else if(S.oppSecret!=null)extra=`<div style="width:130px;margin:auto"><div class="card">${cardHTML(S.board[S.oppSecret])}</div>對方的柏根</div>`;
-  popup(`<h2>${title}</h2><div>${msg}</div>${extra}`,[['再來一局',again],['回首頁',home]]);
+  else extra=`<div style="width:130px;margin:auto"><div class="card">${cardHTML(S.board[S.secret[1-S.me]])}</div>對方的柏根</div>`+waitNote();
+  popup(`<h2>${title}</h2><div>${msg}</div>${extra}`,S.mode==='local'?[['再來一局',startLocal],['回首頁',home]]:endBtns());
 }
 
 // ---------- local mode ----------
@@ -349,12 +349,8 @@ function handoff(){
   $('board').innerHTML='';$('myCard').innerHTML='';
   curtain(`<h2>換玩家 ${turnP()+1}</h2><div>把手機交出去，對方不要偷看</div>`,'我準備好了',render);
 }
-function again(){
-  if(S.mode==='local')startLocal();
-  else if(S.me===0)hostNewRound();
-  else {S.over=null;render();popup('<h2>等房主開新局…</h2>')}
-}
 function home(){
+  clearInterval(mmT);ROOM=null;CUR=null;
   if(R){R.leave().catch(()=>{});R=null}
   if(unsub){unsub();unsub=null}
   S=null;show('home');snap();
@@ -362,145 +358,190 @@ function home(){
 $('bMore').onclick=()=>{const o=$('moreBox').classList.toggle('open');$('bMore').classList.toggle('open',o);$('bMore').setAttribute('aria-expanded',o)};
 $('bRules').onclick=()=>popup(`<div class="rules"><h2>遊戲說明</h2><ol>
 <li>兩位玩家各抽一位<b>柏根</b>，那就是對方要猜的人，別讓對方看到。</li>
-<li>每位柏根由這些部件組成：<b>手勢</b>（也可能沒有）、<b>眼睛</b>（有的會挑眉）、<b>嘴巴</b>，加上 1～2 個<b>飾品</b>。</li>
+<li>每位柏根由這些部件組成：<b>手勢</b>（也可能沒有）、<b>眼睛</b>（有的會挑眉）、<b>嘴巴</b>，加上 0～2 個<b>飾品</b>（有的沒戴飾品）。</li>
 <li>輪到你時按「問問題」，選一個部件，問對方的柏根有沒有。系統會自動照實回答。</li>
 <li>點卡片把不可能的人蓋掉，再點一次可以翻回來。</li>
 <li>有把握時按「我知道了！」再點一張卡。<b>猜中就贏，猜錯就輸。</b></li>
-</ol><p>一人按「創建房間」，把代碼或邀請連結傳給朋友，朋友輸入代碼按「加入」。</p></div>`,[['開始玩',null]]);
+</ol><p>一人按「創建房間」並選要玩「誰是柏根？」或「記憶卡牌」，把代碼或邀請連結傳給朋友，朋友輸入代碼按「加入」。每局結束後，房主可以再來一局或換另一個遊戲，先手會輪流交換。</p></div>`,[['開始玩',null]]);
 
 // ---------- online mode (room presence) ----------
+let ROOM=null,CUR=null;
 const code4=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
 function setP(patch){Object.assign(myPres,patch);R&&R.presence(patch).catch(()=>{})}
 function send(){
-  const p=S.pending,a=S.myAns;
-  setP({app:'bg',seed:S.seed,round:S.round,ready:S.secret[S.me]!=null,q:p||null,a:a||null});
+  if(!ROOM||!CUR)return;
+  const acts=CUR.mode==='gw'?(S&&S.acts?S.acts[ROOM.me]:[]):(MM&&MM.acts?MM.acts[ROOM.me]:[]);
+  setP({app:'bg',role:ROOM.me,mode:CUR.mode,seed:CUR.seed,round:CUR.round,acts});
 }
 async function connect(name){
   if(window.BG_SUPA&&window.supabase){
     const sb=window.supabase.createClient(BG_SUPA.url,BG_SUPA.key);
     const id=Math.random().toString(36).slice(2);
-    const ch=sb.channel(name,{config:{presence:{key:id}}});
-    let fns=[];const st={};
-    const peers=()=>Object.entries(ch.presenceState()).map(([k,m])=>({isMe:k===id,sameTab:k===id,kind:'viewer',presence:m[m.length-1]||{}}));
-    ch.on('presence',{event:'sync'},()=>{const p=peers();fns.forEach(f=>f({peers:p}))});
-    await new Promise((ok,no)=>{const t=setTimeout(()=>no('timeout'),12000);ch.subscribe(x=>{if(x==='SUBSCRIBED'){clearTimeout(t);ok()}else if(x==='CHANNEL_ERROR'||x==='TIMED_OUT'){clearTimeout(t);no(x)}})});
-    return{presence:async p=>{Object.assign(st,p);await ch.track({...st})},
+    let fns=[],ch=null,dead=false,tmr=null,last=0;const st={};
+    const peers=()=>ch?Object.entries(ch.presenceState()).map(([k,m])=>({isMe:k===id,sameTab:k===id,kind:'viewer',presence:m[m.length-1]||{}})):[];
+    const flush=()=>{tmr=null;last=Date.now();if(ch&&ch.state==='joined'&&Object.keys(st).length)ch.track({...st}).catch(()=>{})};
+    const retrack=()=>{if(!tmr)flush()};
+    const open=()=>new Promise((ok,no)=>{
+      let ready=false;const c=sb.channel(name,{config:{presence:{key:id}}});ch=c;
+      c.on('presence',{event:'sync'},()=>{if(ch!==c)return;const p=peers();fns.forEach(f=>f({peers:p}))});
+      const t=setTimeout(()=>{if(!ready)no('timeout')},15000);
+      c.subscribe((x,err)=>{
+        if(ch!==c)return;
+        if(x==='SUBSCRIBED'){if(!ready){ready=true;clearTimeout(t);ok()}retrack()}
+        else if(x==='CHANNEL_ERROR'||x==='TIMED_OUT'||x==='CLOSED'){
+          if(!ready){clearTimeout(t);no(x);return}
+          if(dead)return;console.warn('bg channel',x,err&&err.message);
+          setTimeout(()=>{if(dead||ch!==c)return;sb.removeChannel(c);open().catch(()=>{})},1500);
+        }
+      });
+    });
+    await open();
+    const iv=setInterval(()=>{if(ch&&ch.state==='closed'&&!dead){sb.removeChannel(ch);open().catch(()=>{})}else retrack()},15000);
+    window.__bgDbg=()=>({state:ch&&ch.state,keys:Object.keys(ch?ch.presenceState():{}),me:id});
+    return{presence:async p=>{Object.assign(st,p);if(tmr)return;tmr=setTimeout(flush,Math.max(0,1000-(Date.now()-last)))},retrack,
       onPeers:f=>{fns.push(f);setTimeout(()=>f({peers:peers()}),0);return()=>{fns=fns.filter(x=>x!==f)}},
-      peers,leave:async()=>{try{await ch.untrack()}catch(e){}sb.removeChannel(ch)}};
+      peers,leave:async()=>{dead=true;clearInterval(iv);try{await ch.untrack()}catch(e){}sb.removeChannel(ch)}};
   }
   return room.join(name);
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&R.retrack){R.retrack();setTimeout(()=>R&&R.peers&&onPeers({peers:R.peers()}),1500)}});
 async function enter(code,host){
   if(!room&&!window.BG_SUPA)return;
-  show('lobby');$('lCode').textContent=code;$('lCopy').classList.toggle('hide',!(window.BG_SUPA&&host));$('lCopy').textContent='複製邀請連結';$('lMsg').textContent=host?'把代碼給朋友，等他加入…':'加入中…';
+  show('lobby');$('lCode').textContent=code;$('lCopy').classList.toggle('hide',!(window.BG_SUPA&&host));$('lCopy').textContent='複製邀請連結';
+  $('lModes').classList.toggle('hide',!host);
+  $('lMsg').textContent=host?'選好要玩的遊戲，把代碼給朋友，等他加入…':'加入中…';
   try{R=await connect('bg-'+code.toLowerCase())}catch(e){$('lMsg').textContent='連線失敗（'+String(e).slice(0,40)+'），請檢查網路後再試一次';return}
-  myPres={};
-  if(host){S=fresh('online',(Math.random()*2**31)|0);S.round=1;S.me=0;setP({app:'bg',role:0,seed:S.seed,round:1,ready:false,q:null,a:null})}
-  else{S=null;setP({app:'bg',role:1,ready:false,q:null,a:null})}
-  S&&(S.code=code);
+  myPres={};CUR=null;
+  ROOM={code,host,me:host?0:1,mode:'gw',seed:(Math.random()*2**31)|0,round:1};
+  $('lModes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===ROOM.mode));
+  setP(host?{app:'bg',role:0,mode:ROOM.mode,seed:ROOM.seed,round:1,acts:[]}:{app:'bg',role:1});
   unsub=R.onPeers(onPeers);
-  setTimeout(()=>{if(R&&!(S&&S.started))$('lMsg').textContent=host?'還在等朋友加入…請朋友打開同一個網址、輸入代碼 '+code:'找不到房間 '+code+'：確認代碼沒打錯，並請房主保持遊戲畫面開著、不要鎖螢幕';},10000);
+  setTimeout(()=>{if(R&&!CUR)$('lMsg').textContent=host?'還在等朋友加入…請朋友打開同一個網址、輸入代碼 '+code+'。等待時請不要離開這個畫面。':'找不到房間 '+code+'：確認代碼沒打錯，並請房主回到遊戲畫面、不要鎖螢幕。';},10000);
 }
+$('lModes').onclick=e=>{const b=e.target.closest('button');if(!b||!ROOM||CUR)return;ROOM.mode=b.dataset.m;$('lModes').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));setP({mode:ROOM.mode})};
 function opp(peers){return peers.find(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.app==='bg')||peers.find(p=>p.isMe&&!p.sameTab&&p.presence&&p.presence.app==='bg')}
+function startRound(mode,seed,round){
+  $('pop').classList.add('hide');$('curtain').classList.add('hide');$('askSheet').classList.add('hide');
+  CUR={mode,seed,round};clearInterval(mmT);
+  if(mode==='gw')startGW(seed,round);else mmStartOnline(seed,round);
+  send();
+}
+function hostNew(mode){ROOM.round=(CUR?CUR.round:0)+1;startRound(mode,(Math.random()*2**31)|0,ROOM.round)}
 function onPeers(ch){
-  const o=opp(ch.peers);lastPeer=o;
-  if(!o){if(S&&S.mode==='online'&&S.started&&!S.over)$('sSub').textContent='對方離線了…';return}
+  if(!ROOM)return;
+  const o=opp(ch.peers);
+  if(!o){if(CUR&&CUR.mode==='gw'&&S&&!S.over)$('sSub').textContent='對方離線了…等他回來';if(CUR&&CUR.mode==='mm'&&MM&&!MM.over)$('mmMsg').textContent='對方離線了…等他回來';return}
   const P=o.presence;
-  // joiner adopts host seed/round
-  if(P.role===0&&(!S||S.seed!==P.seed||S.round!==P.round)){
-    const code=S&&S.code;S=fresh('online',P.seed);S.me=1;S.round=P.round;S.code=code;S.myAns=null;send();
-  }
-  if(!S)return;
-  if(!S.started){S.started=true;show('game');render();drawSecretOnline()}
-  const rdy=!!P.ready&&P.round===S.round;
-  if(rdy&&S.secret[1-S.me]==null)S.secret[1-S.me]=-1; // drawn, unknown to us
-  // answer opponent's question
-  const q=P.q;
-  if(q&&q.r===S.round&&q.t===S.t&&turnP()!==S.me&&S.secret[S.me]!=null&&S.answered!==q.t){
-    S.answered=q.t;
-    if(q.kind==='q'){
-      const ans=has(S.board[S.secret[S.me]],q.p);
-      S.myAns={t:q.t,r:S.round,ans,kind:'q'};send();
-      afterAnswer(q.p,ans,1-S.me);S.t++;render();
-      popup(`<div>對方問你的柏根有沒有…</div><img class="chipq" src="${chip(q.p)}" alt=""><div class="ans ${ans?'yes':'no'}">${ans?'有':'沒有'}</div><div style="font-size:14px">已自動回答，換你了</div>`);
-    }else if(q.kind==='g'){
-      const ok=q.i===S.secret[S.me];
-      S.myAns={t:q.t,r:S.round,ok,kind:'g',s:S.secret[S.me]};send();
-      S.oppSecret=null;finish(ok?1-S.me:S.me,ok,q.i);
-    }
-  }
-  // receive answer to my question
-  const a=P.a,pd=S.pending;
-  if(a&&pd&&a.r===S.round&&a.t===pd.t&&a.kind===pd.kind){
-    S.pending=null;send();
-    if(a.kind==='q'){
-      afterAnswer(pd.p,a.ans,S.me);S.t++;render();
-      popup(`<img class="chipq" src="${chip(pd.p)}" alt=""><div>對方的柏根…</div><div class="ans ${a.ans?'yes':'no'}">${a.ans?'有！':'沒有'}</div><div style="font-size:14px">把不符合的人蓋掉吧</div>`);
-    }else{S.oppSecret=a.ok?pd.i:a.s;finish(a.ok?S.me:1-S.me,a.ok,pd.i)}
+  if(ROOM.host){if(!CUR)startRound(ROOM.mode,ROOM.seed,1)}
+  else if(P.role===0&&P.seed&&P.mode&&(!CUR||CUR.seed!==P.seed||CUR.round!==P.round||CUR.mode!==P.mode))startRound(P.mode,P.seed,P.round);
+  if(!CUR||P.mode!==CUR.mode||P.seed!==CUR.seed||P.round!==CUR.round)return;
+  const acts=Array.isArray(P.acts)?P.acts:[];
+  if(CUR.mode==='gw'){if(S&&S.acts){S.acts[1-ROOM.me]=acts;gwSync()}}
+  else if(MM&&MM.online){const nw=acts.slice(MM.oppN);MM.oppN=acts.length;MM.queue.push(...nw.map(Number));mmPump()}
+}
+function endBtns(){
+  if(!ROOM||!CUR)return[['回首頁',home]];
+  if(ROOM.host){const m=CUR.mode,o=m==='gw'?'mm':'gw';return[['再來一局',()=>hostNew(m)],[o==='gw'?'換玩誰是柏根':'換玩記憶卡牌',()=>hostNew(o)],['回首頁',home]]}
+  return[['回首頁',home]];
+}
+const waitNote=()=>ROOM&&!ROOM.host?'<div style="font-size:14px;margin-top:8px">等房主選下一局（可以再玩一次或換遊戲）…</div>':'';
+// ---------- 誰是柏根 online ----------
+function startGW(seed,round){
+  S=fresh('online',seed);S.me=ROOM.me;S.round=round;S.first=(round-1)%2;S.acts=[[],[]];
+  const r=rng(seed^0x5bd1e995),a=Math.floor(r()*N);let b=Math.floor(r()*(N-1));if(b>=a)b++;S.secret=[a,b];
+  guessing=false;show('game');render();
+  curtain(`<h2>第 ${round} 局</h2><div>${S.first===S.me?'這局你先問':'這局對方先問'}</div>`,'抽我的柏根',()=>{
+    popup(`<h2>你的柏根</h2><div class="card big">${cardHTML(S.board[S.secret[S.me]])}</div><div>對方要猜的就是他</div>`);
+  });
+}
+function gwSync(){
+  const seq=[],i=[0,0];let p=S.first;
+  while(S.acts[p]&&S.acts[p][i[p]]){const e=S.acts[p][i[p]++];seq.push([p,e]);if(e.k==='g')break;p=1-p}
+  for(let n=S.t;n<seq.length;n++){
+    const[p,e]=seq[n];S.t=n+1;
+    if(e.k==='q'){
+      const ans=has(S.board[S.secret[1-p]],e.p);afterAnswer(e.p,ans,p);
+      if(p===S.me)popup(`<img class="chipq" src="${chip(e.p)}" alt=""><div>對方的柏根…</div><div class="ans ${ans?'yes':'no'}">${ans?'有！':'沒有'}</div><div style="font-size:14px">把不符合的人蓋掉吧</div>`);
+      else popup(`<div>對方問你的柏根有沒有…</div><img class="chipq" src="${chip(e.p)}" alt=""><div class="ans ${ans?'yes':'no'}">${ans?'有':'沒有'}</div><div style="font-size:14px">已自動回答，換你了</div>`);
+    }else if(e.k==='g'){const ok=e.i===S.secret[1-p];finish(ok?p:1-p,ok);return}
   }
   render();
 }
-function drawSecretOnline(){
-  curtain('<h2>抽你的柏根</h2><div>對方要猜的就是他</div>','抽！',()=>{
-    S.secret[S.me]=Math.floor(Math.random()*N);send();render();
-    R&&onPeers({peers:R.peers()});
-    popup(`<h2>你的柏根</h2><div class="card big">${cardHTML(S.board[S.secret[S.me]])}</div><div>${S.me===0?'你先問':'對方先問'}</div>`);
-  });
-}
-function hostNewRound(){
-  const code=S.code;S=fresh('online',(Math.random()*2**31)|0);S.me=0;S.code=code;
-  S.round=(myPres.round||1)+1;S.started=true;S.myAns=null;send();render();drawSecretOnline();
-}
-$('bHost').onclick=()=>enter(code4(),true);
-$('bJoin').onclick=()=>{const c=$('iCode').value.trim().toUpperCase();if(/^[A-Z0-9]{4}$/.test(c))enter(c,false)};
-$('iCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()});
-$('lBack').onclick=home;
-$('lCopy').onclick=async()=>{const u=location.origin+location.pathname+'#'+$('lCode').textContent;try{await navigator.clipboard.writeText(u);$('lCopy').textContent='已複製！'}catch(e){$('lMsg').textContent=u}};
 
 // ---------- 記憶卡牌 ----------
-let MM=null,mmT=null;
+let MM=null,mmT=null,mmLocalRound=0;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const mmEl=i=>$('mm').querySelector(`[data-i="${i}"]`);
-function mmNew(){
-  const accs=shuf([...Array(16).keys()]).slice(0,10);
-  const kinds=accs.map(a=>({g:Math.random()<.3?-1:Math.floor(Math.random()*8),e:Math.floor(Math.random()*8),m:Math.floor(Math.random()*9),a:[a],brow:false}));
-  MM={kinds,cards:shuf(kinds.flatMap((k,i)=>[i,i])),up:[],done:new Set(),p:0,sc:[0,0],lock:true};
+function mmSetup(kinds,cards,opts){
+  MM=Object.assign({kinds,cards,up:[],done:new Set(),sc:[0,0],lock:true,mem:true,over:false},opts);MM.p=MM.first;
   show('link');
   $('mm').innerHTML=MM.cards.map((k,i)=>`<button class="mc up" data-i="${i}" aria-label="牌 ${i+1}"><span class="ba"></span><span class="fa">${cardHTML(MM.kinds[k])}</span></button>`).join('');
   mmScore();let n=10;$('mmMsg').textContent=`記住位置！${n}`;
   clearInterval(mmT);mmT=setInterval(()=>{
     n--;if(n>0){$('mmMsg').textContent=`記住位置！${n}`;return}
-    clearInterval(mmT);$('mm').querySelectorAll('.mc').forEach(c=>c.classList.remove('up'));MM.lock=false;mmScore();
+    clearInterval(mmT);$('mm').querySelectorAll('.mc').forEach(c=>c.classList.remove('up'));MM.lock=false;MM.mem=false;mmScore();mmPump();
   },1000);
 }
+function mmNew(){
+  mmLocalRound++;
+  const accs=shuf([...Array(16).keys()]).slice(0,10);
+  const kinds=accs.map(a=>({g:Math.random()<.3?-1:Math.floor(Math.random()*8),e:Math.floor(Math.random()*8),m:Math.floor(Math.random()*10),a:[a],brow:false}));
+  mmSetup(kinds,shuf(kinds.flatMap((k,i)=>[i,i])),{online:false,first:(mmLocalRound-1)%2});
+}
+function mmStartOnline(seed,round){
+  const r=rng(seed),sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const accs=sh([...Array(16).keys()]).slice(0,10);
+  const kinds=accs.map(a=>({g:r()<.3?-1:Math.floor(r()*8),e:Math.floor(r()*8),m:Math.floor(r()*10),a:[a],brow:false}));
+  mmSetup(kinds,sh(kinds.flatMap((k,i)=>[i,i])),{online:true,me:ROOM.me,first:(round-1)%2,acts:[[],[]],oppN:0,queue:[]});
+}
+const mmName=p=>MM.online?(p===MM.me?'你':'對方'):`玩家${p+1}`;
 function mmScore(){
-  [0,1].forEach(p=>{$('mmP'+p).textContent=`玩家${p+1}　${MM.sc[p]} 分`;$('mmP'+p).classList.toggle('on',!MM.lock&&MM.p===p)});
-  if(!MM.lock)$('mmMsg').textContent=`輪到玩家 ${MM.p+1} 翻牌`;
+  [0,1].forEach(p=>{$('mmP'+p).textContent=`${mmName(p)}　${MM.sc[p]} 分`;$('mmP'+p).classList.toggle('on',!MM.mem&&!MM.over&&MM.p===p)});
+  if(!MM.lock&&!MM.over)$('mmMsg').textContent=MM.online?(MM.p===MM.me?'輪到你翻牌':'對方翻牌中…'):`輪到玩家 ${MM.p+1} 翻牌`;
 }
 $('mm').addEventListener('click',e=>{
-  const b=e.target.closest('.mc');if(!b||!MM||MM.lock)return;
+  const b=e.target.closest('.mc');if(!b||!MM||MM.lock||MM.over)return;
+  if(MM.online&&MM.p!==MM.me)return;
   const i=+b.dataset.i;if(MM.done.has(i)||MM.up.includes(i))return;
-  b.classList.add('up');MM.up.push(i);if(MM.up.length<2)return;
+  if(MM.online){MM.acts[MM.me].push(i);send()}
+  mmFlip(i);
+});
+function mmFlip(i){
+  mmEl(i).classList.add('up');MM.up.push(i);
+  if(MM.up.length<2){setTimeout(mmPump,700);return}
   const[a,c]=MM.up;MM.lock=true;
   if(MM.cards[a]===MM.cards[c]){
     setTimeout(()=>{
       MM.done.add(a);MM.done.add(c);mmEl(a).classList.add('done');mmEl(c).classList.add('done');
       MM.sc[MM.p]++;MM.up=[];MM.lock=false;
       if(MM.done.size===MM.cards.length)return mmEnd();
-      mmScore();$('mmMsg').textContent=`配對成功！玩家 ${MM.p+1} 繼續翻`;
+      mmScore();$('mmMsg').textContent=`配對成功！${mmName(MM.p)}繼續翻`;setTimeout(mmPump,700);
     },500);
   }else{
     $('mmMsg').textContent='不一樣！換人';
-    setTimeout(()=>{mmEl(a).classList.remove('up');mmEl(c).classList.remove('up');MM.up=[];MM.p=1-MM.p;MM.lock=false;mmScore()},1200);
+    setTimeout(()=>{mmEl(a).classList.remove('up');mmEl(c).classList.remove('up');MM.up=[];MM.p=1-MM.p;MM.lock=false;mmScore();mmPump()},1200);
   }
-});
-function mmEnd(){
-  MM.lock=true;mmScore();const[s0,s1]=MM.sc;
-  $('mmMsg').textContent='全部翻完了！';
-  popup(`<h2>${s0===s1?'平手！':`玩家 ${s0>s1?1:2} 贏了！`}</h2><div>玩家1　${s0} 分　｜　玩家2　${s1} 分</div>`,[['再玩一次',mmNew],['回首頁',()=>show('home')]]);
 }
-$('llBack').onclick=()=>{clearInterval(mmT);show('home')};
+function mmPump(){
+  if(!MM||!MM.online||MM.lock||MM.mem||MM.over||MM.p===MM.me||!MM.queue.length)return;
+  const i=MM.queue.shift();if(MM.done.has(i)||MM.up.includes(i))return mmPump();
+  mmFlip(i);
+}
+function mmEnd(){
+  MM.lock=true;MM.over=true;mmScore();const[s0,s1]=MM.sc;
+  $('mmMsg').textContent='全部翻完了！';
+  let t;if(s0===s1)t='平手！';else if(MM.online)t=(s0>s1?0:1)===MM.me?'你贏了！':'你輸了…';else t=`玩家 ${s0>s1?1:2} 贏了！`;
+  const sc=MM.online?`你　${MM.sc[MM.me]} 分　｜　對方　${MM.sc[1-MM.me]} 分`:`玩家1　${s0} 分　｜　玩家2　${s1} 分`;
+  popup(`<h2>${t}</h2><div>${sc}</div>${MM.online?waitNote():''}`,MM.online?endBtns():[['再玩一次',mmNew],['回首頁',()=>show('home')]]);
+}
+$('llBack').onclick=()=>{clearInterval(mmT);if(MM&&MM.online)home();else show('home')};
 $('bLink').onclick=mmNew;
+
+$('bHost').onclick=()=>enter(code4(),true);
+$('bJoin').onclick=()=>{const c=$('iCode').value.trim().toUpperCase();if(/^[A-Z0-9]{4}$/.test(c))enter(c,false);else{$('iCode').focus()}};
+$('iCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()});
+$('lBack').onclick=home;
+$('lCopy').onclick=async()=>{const u=location.origin+location.pathname+'#'+$('lCode').textContent;try{await navigator.clipboard.writeText(u);$('lCopy').textContent='已複製！'}catch(e){$('lMsg').textContent=u}};
 
 // ---------- 換裝 ----------
 const BGS=['#5b93d3','#ffd35c','#ff8fab','#9be3b0','#c7a6ff','#ff7a59','#8fd3ff','#fff7d7','#ffffff','#222222'];
