@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>誰是柏根？</title>
-<meta name="claude:search" content="誰是柏根？是一款雙人猜猜我是誰手機遊戲。兩位玩家各自抽一張角色當作自己的柏根，輪流用手勢、眼睛、嘴巴、飾品提問，把不符合的角色蓋掉，最先猜中對方柏根的人獲勝。手繪黑白角色配上藍色背景，可兩支手機連線或一支手機輪流玩。">
+<meta name="claude:search" content="誰是柏根？是一款雙人猜猜我是誰手機遊戲。兩位玩家各自抽一張角色當作自己的柏根，輪流用手勢、眼睛、嘴巴、飾品提問，把不符合的角色蓋掉，最先猜中對方柏根的人獲勝。手繪黑白角色配上藍色背景，兩人用各自的手機連線對戰，另有記憶卡牌和換裝小遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,12 @@ body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--p
 <body>
 
 <style>
-#home{text-align:center;padding-top:28px}
+#home{text-align:center;padding-top:72px}
+#bRules{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:40;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;font:900 26px/1 "M PLUS Rounded 1c",sans-serif;display:none}
+body:has(#home.on) #bRules{display:grid;place-items:center}
+body:has(#home.on) #mute{top:calc(12px + env(safe-area-inset-top));right:calc(72px + env(safe-area-inset-right));bottom:auto}
+#moreBox{display:none;flex-direction:column;gap:14px;align-items:center;width:100%}#moreBox.open{display:flex}
+#bMore .arr{display:inline-block;transition:transform .2s;margin-left:6px}#bMore.open .arr{transform:rotate(180deg)}
 #home h1{margin:0;position:relative;width:min(420px,88vw);margin:0 auto}#home h1 img{width:100%;height:auto;display:block;transform:rotate(-3deg);animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:rotate(-1deg) translateY(-5px)}}
 .spark{position:absolute;width:30px;height:30px;animation:tw 1.8s ease-in-out infinite}.spark.s1{left:-6px;top:-8px}.spark.s2{right:-4px;bottom:-6px;width:22px;height:22px;animation-delay:.9s}
@@ -44,22 +49,19 @@ body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--p
 .tag{display:inline-block;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:6px 14px;box-shadow:0 3px 0 var(--ink)}
 .btns{display:flex;flex-direction:column;gap:14px;align-items:center}
 .btns button{width:min(320px,90%)}
-.join{display:flex;gap:10px;justify-content:center;align-items:center}
+.join{display:flex;gap:10px;align-items:stretch;width:min(320px,90%)}.join input{flex:1;width:auto;min-width:0}.btns .join button{width:auto;flex:0 0 38%}
 .small{font-size:13px;color:var(--ink);margin-top:16px;padding:4px 12px;border-width:2px;box-shadow:none}
 </style>
 <section id="home" class="screen on">
   <h1><svg class="spark s1" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 Q17 13 28 15 Q17 17 15 28 Q13 17 2 15 Q13 13 15 2Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg><img src="img/title2.png" alt="誰是柏根？" width="930" height="214"><svg class="spark s2" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 Q17 13 28 15 Q17 17 15 28 Q13 17 2 15 Q13 13 15 2Z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg></h1>
   <div class="hero" id="hero"><span class="q">?</span></div>
   <div class="btns">
-    <button id="bLocal">一支手機・輪流玩</button>
-    <button id="bHost" disabled>開房間・兩支手機</button>
+    <button id="bHost" disabled>創建房間</button>
     <div class="join"><input id="iCode" maxlength="4" placeholder="代碼" aria-label="房間代碼" autocomplete="off"><button id="bJoin" disabled>加入</button></div>
-    <button id="bRules">遊戲說明</button>
-    <span class="tag more">更多遊戲</span>
-    <button id="bLink">柏根記憶卡・兩人</button>
-    <button id="bDress">奇蹟柏柏</button>
+    <button id="bMore" aria-expanded="false">更多遊戲<span class="arr">▾</span></button>
+    <div id="moreBox"><button id="bLink">柏根記憶卡・兩人</button><button id="bDress">奇蹟柏柏</button></div>
   </div>
-  <p class="small tag" id="netNote">連線中…兩支手機模式需要兩人都登入並能開啟這個頁面。</p>
+  <p class="small tag hide" id="netNote">連線中…兩支手機模式需要兩人都登入並能開啟這個頁面。</p>
 </section>
 
 <style>
@@ -175,6 +177,7 @@ body::before{content:"";position:fixed;inset:-40px;z-index:-1;background:var(--p
 </section>
 
 <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<button id="bRules" aria-label="遊戲說明">?</button>
 <button id="mute" aria-label="背景音樂開關"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#111"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
 <div class="sheet hide" id="askSheet">
   <div class="panel">
@@ -356,14 +359,14 @@ function home(){
   if(unsub){unsub();unsub=null}
   S=null;show('home');snap();
 }
-$('bLocal').onclick=startLocal;
+$('bMore').onclick=()=>{const o=$('moreBox').classList.toggle('open');$('bMore').classList.toggle('open',o);$('bMore').setAttribute('aria-expanded',o)};
 $('bRules').onclick=()=>popup(`<div class="rules"><h2>遊戲說明</h2><ol>
 <li>兩位玩家各抽一位<b>柏根</b>，那就是對方要猜的人，別讓對方看到。</li>
 <li>每位柏根由這些部件組成：<b>手勢</b>（也可能沒有）、<b>眼睛</b>（有的會挑眉）、<b>嘴巴</b>，加上 1～2 個<b>飾品</b>。</li>
 <li>輪到你時按「問問題」，選一個部件，問對方的柏根有沒有。系統會自動照實回答。</li>
 <li>點卡片把不可能的人蓋掉，再點一次可以翻回來。</li>
 <li>有把握時按「我知道了！」再點一張卡。<b>猜中就贏，猜錯就輸。</b></li>
-</ol><p>一支手機：兩人輪流傳手機，換人時畫面會先遮住，別偷看。</p><p>兩支手機：一人按「開房間」，把代碼或邀請連結傳給朋友，朋友輸入代碼加入。</p></div>`,[['開始玩',null]]);
+</ol><p>一人按「創建房間」，把代碼或邀請連結傳給朋友，朋友輸入代碼按「加入」。</p></div>`,[['開始玩',null]]);
 
 // ---------- online mode (room presence) ----------
 const code4=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
@@ -390,12 +393,13 @@ async function connect(name){
 async function enter(code,host){
   if(!room&&!window.BG_SUPA)return;
   show('lobby');$('lCode').textContent=code;$('lCopy').classList.toggle('hide',!(window.BG_SUPA&&host));$('lCopy').textContent='複製邀請連結';$('lMsg').textContent=host?'把代碼給朋友，等他加入…':'加入中…';
-  try{R=await connect('bg-'+code.toLowerCase())}catch(e){$('lMsg').textContent='加不進房間，請再試一次';return}
+  try{R=await connect('bg-'+code.toLowerCase())}catch(e){$('lMsg').textContent='連線失敗（'+String(e).slice(0,40)+'），請檢查網路後再試一次';return}
   myPres={};
   if(host){S=fresh('online',(Math.random()*2**31)|0);S.round=1;S.me=0;setP({app:'bg',role:0,seed:S.seed,round:1,ready:false,q:null,a:null})}
   else{S=null;setP({app:'bg',role:1,ready:false,q:null,a:null})}
   S&&(S.code=code);
   unsub=R.onPeers(onPeers);
+  setTimeout(()=>{if(R&&!(S&&S.started))$('lMsg').textContent=host?'還在等朋友加入…請朋友打開同一個網址、輸入代碼 '+code:'找不到房間 '+code+'：確認代碼沒打錯，並請房主保持遊戲畫面開著、不要鎖螢幕';},10000);
 }
 function opp(peers){return peers.find(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.app==='bg')||peers.find(p=>p.isMe&&!p.sameTab&&p.presence&&p.presence.app==='bg')}
 function onPeers(ch){
@@ -562,8 +566,8 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 (async()=>{
   try{room=await window.claude?.use?.('room')}catch(e){room=null}
   if(window.BG_SUPA&&location.hash.length===5){$('iCode').value=location.hash.slice(1);}
-  if(room||window.BG_SUPA){$('bHost').disabled=false;$('bJoin').disabled=false;$('netNote').textContent=window.BG_SUPA?'兩支手機模式：開房間後把邀請連結傳給朋友。':'兩支手機模式：兩人都要登入並能開啟這個頁面。';if(window.BG_SUPA&&location.hash.length===5)$('bJoin').click()}
-  else $('netNote').textContent='這裡無法連線，先用「一支手機・輪流玩」吧。';
+  if(room||window.BG_SUPA){$('bHost').disabled=false;$('bJoin').disabled=false;$('netNote').textContent=window.BG_SUPA?'創建房間後，把代碼或邀請連結傳給朋友。':'兩支手機模式：兩人都要登入並能開啟這個頁面。';if(window.BG_SUPA&&location.hash.length===5)$('bJoin').click()}
+  else $('netNote').textContent='這裡無法連線，可以先玩「更多遊戲」。';
 })();
 }
 </script>
