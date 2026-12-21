@@ -117,7 +117,7 @@ body:has(#home.on) #mute{top:calc(12px + env(safe-area-inset-top));right:calc(72
 </section>
 
 <style>
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.2);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .panel{background:var(--paper);width:min(560px,100%);border:4px solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
 .panel h3{margin:0 0 4px;font-size:24px}
 .tabs{display:flex;gap:6px;margin:8px 0 10px}
@@ -206,9 +206,9 @@ const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 const slotOf=i=>Object.keys(SLOT).find(k=>SLOT[k].includes(i));
 
-function makeBoard(seed){
+function makeBoard(seed,n=N){
   const r=rng(seed),seen=new Set(),out=[];
-  while(out.length<N){
+  while(out.length<n){
     const c={g:r()<.25?-1:Math.floor(r()*8),e:Math.floor(r()*8),m:Math.floor(r()*10),a:[],brow:false};c.brow=c.e!==4&&r()<.35;
     let slots=Object.keys(SLOT);
     if(c.e===3)slots=slots.filter(s=>s!=='eye');
@@ -261,7 +261,7 @@ let guessing=false;
 function render(){
   if(!S)return;
   const v=viewer(),mine=S.secret[v];
-  $('myCard').innerHTML=mine==null?'':cardHTML(S.board[mine]);
+  $('myCard').innerHTML=mine==null?'':cardHTML(S.boards?S.boards[1-v][mine]:S.board[mine]);
   const fl=S.flips[v];
   $('board').innerHTML=S.board.map((c,i)=>`<button class="card${fl.includes(i)?' down':''}" data-i="${i}" aria-label="角色 ${i+1}">${cardHTML(c,i+1)}</button>`).join('');
   const myTurn=turnP()===v&&!S.over&&S.secret[0]!=null&&S.secret[1]!=null;
@@ -378,12 +378,15 @@ async function connect(name){
     const sb=window.supabase.createClient(BG_SUPA.url,BG_SUPA.key);
     const id=Math.random().toString(36).slice(2);
     let fns=[],ch=null,dead=false,tmr=null,last=0;const st={};
-    const peers=()=>ch?Object.entries(ch.presenceState()).map(([k,m])=>({isMe:k===id,sameTab:k===id,kind:'viewer',presence:m[m.length-1]||{}})):[];
+    const peers=()=>ch?Object.entries(ch.presenceState()).map(([k,m])=>{let pr=m[m.length-1]||{};const b=bc[k];if(b&&(b.v||0)>(pr.v||0))pr=b;return{isMe:k===id,sameTab:k===id,kind:'viewer',presence:pr}}):[];
     const flush=()=>{tmr=null;last=Date.now();if(ch&&ch.state==='joined'&&Object.keys(st).length)ch.track({...st}).catch(()=>{})};
+    const bc={};let ver=0;
+    const blast=()=>{if(ch&&ch.state==='joined')ch.send({type:'broadcast',event:'st',payload:{id,st:{...st}}}).catch(()=>{})};
     const retrack=()=>{if(!tmr)flush()};
     const open=()=>new Promise((ok,no)=>{
       let ready=false;const c=sb.channel(name,{config:{presence:{key:id}}});ch=c;
       c.on('presence',{event:'sync'},()=>{if(ch!==c)return;const p=peers();fns.forEach(f=>f({peers:p}))});
+      c.on('broadcast',{event:'st'},({payload})=>{if(ch!==c||!payload||!payload.id||payload.id===id)return;bc[payload.id]=payload.st;const p=peers();fns.forEach(f=>f({peers:p}))});
       const t=setTimeout(()=>{if(!ready)no('timeout')},15000);
       c.subscribe((x,err)=>{
         if(ch!==c)return;
@@ -398,7 +401,7 @@ async function connect(name){
     await open();
     const iv=setInterval(()=>{if(ch&&ch.state==='closed'&&!dead){sb.removeChannel(ch);open().catch(()=>{})}else retrack()},15000);
     window.__bgDbg=()=>({state:ch&&ch.state,keys:Object.keys(ch?ch.presenceState():{}),me:id});
-    return{presence:async p=>{Object.assign(st,p);if(tmr)return;tmr=setTimeout(flush,Math.max(0,1000-(Date.now()-last)))},retrack,
+    return{presence:async p=>{Object.assign(st,p);st.v=Date.now()*1000+(++ver%1000);blast();if(tmr)return;tmr=setTimeout(flush,Math.max(0,1000-(Date.now()-last)))},retrack,
       onPeers:f=>{fns.push(f);setTimeout(()=>f({peers:peers()}),0);return()=>{fns=fns.filter(x=>x!==f)}},
       peers,leave:async()=>{dead=true;clearInterval(iv);try{await ch.untrack()}catch(e){}sb.removeChannel(ch)}};
   }
@@ -448,10 +451,11 @@ const waitNote=()=>ROOM&&!ROOM.host?'<div style="font-size:14px;margin-top:8px">
 // ---------- 誰是柏根 online ----------
 function startGW(seed,round){
   S=fresh('online',seed);S.me=ROOM.me;S.round=round;S.first=(round-1)%2;S.acts=[[],[]];
-  const r=rng(seed^0x5bd1e995),a=Math.floor(r()*N);let b=Math.floor(r()*(N-1));if(b>=a)b++;S.secret=[a,b];
+  const all=makeBoard(seed,N*2),r=rng(seed^0x5bd1e995);S.boards=[all.slice(0,N),all.slice(N)];S.board=S.boards[S.me];
+  S.secret=[Math.floor(r()*N),Math.floor(r()*N)]; // secret[p] = index of p's 柏根 inside the OTHER player's board
   guessing=false;show('game');render();
   curtain(`<h2>第 ${round} 局</h2><div>${S.first===S.me?'這局你先問':'這局對方先問'}</div>`,'抽我的柏根',()=>{
-    popup(`<h2>你的柏根</h2><div class="card big">${cardHTML(S.board[S.secret[S.me]])}</div><div>對方要猜的就是他</div>`);
+    popup(`<h2>你的柏根</h2><div class="card big">${cardHTML(S.boards[1-S.me][S.secret[S.me]])}</div><div>對方要猜的就是他</div>`);
   });
 }
 function gwSync(){
@@ -460,7 +464,7 @@ function gwSync(){
   for(let n=S.t;n<seq.length;n++){
     const[p,e]=seq[n];S.t=n+1;
     if(e.k==='q'){
-      const ans=has(S.board[S.secret[1-p]],e.p);afterAnswer(e.p,ans,p);
+      const ans=has(S.boards[p][S.secret[1-p]],e.p);afterAnswer(e.p,ans,p);
       if(p===S.me)popup(`<img class="chipq" src="${chip(e.p)}" alt=""><div>對方的柏根…</div><div class="ans ${ans?'yes':'no'}">${ans?'有！':'沒有'}</div><div style="font-size:14px">把不符合的人蓋掉吧</div>`);
       else popup(`<div>對方問你的柏根有沒有…</div><img class="chipq" src="${chip(e.p)}" alt=""><div class="ans ${ans?'yes':'no'}">${ans?'有':'沒有'}</div><div style="font-size:14px">已自動回答，換你了</div>`);
     }else if(e.k==='g'){const ok=e.i===S.secret[1-p];finish(ok?p:1-p,ok);return}
