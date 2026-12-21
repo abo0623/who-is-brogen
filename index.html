@@ -59,7 +59,7 @@ body:has(#home.on) #mute{top:calc(12px + env(safe-area-inset-top));right:calc(72
     <button id="bHost" disabled>創建房間</button>
     <div class="join"><input id="iCode" maxlength="4" placeholder="代碼" aria-label="房間代碼" autocomplete="off"><button id="bJoin" disabled>加入</button></div>
     <button id="bMore" aria-expanded="false">更多遊戲<span class="arr">▾</span></button>
-    <div id="moreBox"><button id="bLink">柏根記憶卡・兩人</button><button id="bDress">奇蹟柏柏</button></div>
+    <div id="moreBox"><button id="bLink">記憶卡牌</button><button id="bDress">奇蹟柏柏</button></div>
   </div>
   <p class="small tag hide" id="netNote">連線中…兩支手機模式需要兩人都登入並能開啟這個頁面。</p>
 </section>
@@ -458,6 +458,10 @@ function startGW(seed,round){
     popup(`<h2>你的柏根</h2><div class="card big">${cardHTML(S.boards[1-S.me][S.secret[S.me]])}</div><div>對方要猜的就是他</div>`);
   });
 }
+function revealAns(ans,asker){
+  const tok=Symbol();revealAns.t=tok;
+  setTimeout(()=>{if(revealAns.t!==tok)return;const el=$('ansX');if(!el)return;el.textContent=ans?(asker?'有！':'有'):'沒有';el.className='ans '+(ans?'yes':'no')},1000);
+}
 function gwSync(){
   const seq=[],i=[0,0];let p=S.first;
   while(S.acts[p]&&S.acts[p][i[p]]){const e=S.acts[p][i[p]++];seq.push([p,e]);if(e.k==='g')break;p=1-p}
@@ -465,8 +469,9 @@ function gwSync(){
     const[p,e]=seq[n];S.t=n+1;
     if(e.k==='q'){
       const ans=has(S.boards[p][S.secret[1-p]],e.p);afterAnswer(e.p,ans,p);
-      if(p===S.me)popup(`<img class="chipq" src="${chip(e.p)}" alt=""><div>對方的柏根…</div><div class="ans ${ans?'yes':'no'}">${ans?'有！':'沒有'}</div><div style="font-size:14px">把不符合的人蓋掉吧</div>`);
-      else popup(`<div>對方問你的柏根有沒有…</div><img class="chipq" src="${chip(e.p)}" alt=""><div class="ans ${ans?'yes':'no'}">${ans?'有':'沒有'}</div><div style="font-size:14px">已自動回答，換你了</div>`);
+      if(p===S.me)popup(`<img class="chipq" src="${chip(e.p)}" alt=""><div>對方的柏根…</div><div class="ans" id="ansX" style="min-height:1.2em"></div><div style="font-size:14px">把不符合的人蓋掉吧</div>`);
+      else popup(`<div>對方問你的柏根有沒有…</div><img class="chipq" src="${chip(e.p)}" alt=""><div class="ans" id="ansX" style="min-height:1.2em"></div><div style="font-size:14px">已自動回答，換你了</div>`);
+      revealAns(ans,p===S.me);
     }else if(e.k==='g'){const ok=e.i===S.secret[1-p];finish(ok?p:1-p,ok);return}
   }
   render();
